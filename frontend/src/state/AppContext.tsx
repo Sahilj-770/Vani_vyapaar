@@ -16,12 +16,14 @@ import type {
   Mode,
   Order,
   PendingOut,
+  RegisterRequest,
 } from '../types/api';
 import {
   clearTokens,
   getAccessToken,
   getBusinessId,
   login as loginRequest,
+  register as registerRequest,
 } from '../services/api';
 
 export type MicMode = 'hold' | 'tap';
@@ -161,6 +163,7 @@ function reducer(state: AppState, action: AppAction): AppState {
 
 export interface AppContextValue extends AppState {
   login: (phone: string, pin: string) => Promise<void>;
+  register: (input: RegisterRequest) => Promise<void>;
   logout: () => void;
   setDrafts: (drafts: PendingOut[]) => void;
   upsertDraft: (draft: PendingOut) => void;
@@ -185,6 +188,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (phone: string, pin: string) => {
     const tokens = await loginRequest(phone, pin);
+    dispatch({ type: 'AUTH_SUCCESS', token: tokens.accessToken, businessId: tokens.businessId });
+  }, []);
+
+  const register = useCallback(async (input: RegisterRequest) => {
+    const tokens = await registerRequest(input);
     dispatch({ type: 'AUTH_SUCCESS', token: tokens.accessToken, businessId: tokens.businessId });
   }, []);
 
@@ -221,6 +229,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     () => ({
       ...state,
       login,
+      register,
       logout,
       setDrafts,
       upsertDraft,
@@ -232,6 +241,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [
       state,
       login,
+      register,
       logout,
       setDrafts,
       upsertDraft,
